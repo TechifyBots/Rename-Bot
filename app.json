@@ -65,7 +65,15 @@
             "required": false
         }
     },
-    "stack": "container",
+    "stack": "heroku-26",
+    "buildpacks": [
+        {
+            "url": "https://github.com/heroku/heroku-buildpack-activestorage-preview"
+        },
+        {
+            "url": "heroku/python"
+        }
+    ],
     "formation": {
         "web": {
             "quantity": 1,

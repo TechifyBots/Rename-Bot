@@ -314,7 +314,7 @@ python bot.py
 | Platform | File | Notes |
 |:---------|:-----|:------|
 | Docker (any host) | `Dockerfile` | `ffmpeg` baked in; `CMD ["python", "bot.py"]` (`bot.py` entrypoint) |
-| Heroku | `app.json`, `Procfile`, `heroku.yml` | One-click via `app.json`; all 14 env vars declared |
+| Heroku | `app.json`, `Procfile` | One-click via `app.json` (stack `heroku-26`, FFmpeg buildpack); all 14 env vars declared |
 | Render | `render.yaml` (`runtime: docker`, health check `/`) | Docker build of `Dockerfile` (ffmpeg inside), `autoDeploy: false`; all 14 env vars declared |
 | Koyeb / Railway | `Dockerfile` | Deploy from repo, use the Docker builder, set env vars below |
 
