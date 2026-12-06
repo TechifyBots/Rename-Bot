@@ -154,7 +154,7 @@ flowchart LR
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Kurigram-2.2.26_Pyrogram_fork-26A5E4?style=for-the-badge&logo=telegram&logoColor=white" alt="Kurigram" />
+  <img src="https://img.shields.io/badge/Kurigram-2.2.28_Pyrogram_fork-26A5E4?style=for-the-badge&logo=telegram&logoColor=white" alt="Kurigram" />
   <img src="https://img.shields.io/badge/aiohttp-3.14.3-2C5BB4?style=for-the-badge&logo=aiohttp&logoColor=white" alt="aiohttp" />
   <img src="https://img.shields.io/badge/ffmpeg-copy_codec_streaming-00704A?style=for-the-badge&logo=ffmpeg&logoColor=white" alt="ffmpeg" />
   <img src="https://img.shields.io/badge/Ookla_speedtest-live_status-8B5CF6?style=for-the-badge&logo=speedtest&logoColor=white" alt="Ookla" />
@@ -168,7 +168,7 @@ flowchart LR
 | Layer | Technology | Version | Role |
 |:------|:-----------|:--------|:-----|
 | Language | Python | **3.14.7** (`python:3.14-slim` in Docker) | Async runtime, pinned in `.python-version` |
-| Telegram | Kurigram (+ TgCryptoRust) | `2.2.26` / `1.3.1` | Pyrogram fork — bot + user-session clients, `workers=200` |
+| Telegram | Kurigram (+ TgCryptoRust) | `2.2.28` / `1.3.1` | Pyrogram fork — bot + user-session clients, `workers=200` |
 | Web | aiohttp | `3.14.3` | Status dashboard (`/`, 17-placeholder template) |
 | Database | MongoDB (`pymongo` AsyncMongoClient) | `4.18.1` | `user` (profile + quota) · `premium` (expiry keyed by `id`, indexed) · `join_requests` · `fsub_cache` · `settings` — one shared client |
 | Media | ffmpeg / ffprobe | system (Docker-baked) | Duration probe, copy-codec metadata rewrite, 320px thumbnails (`Pillow 12.3.0`) |
