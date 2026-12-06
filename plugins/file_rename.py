@@ -61,7 +61,7 @@ async def rename_start(client, message):
                 reply_markup=ForceReply(True)
             )
         except FloodWait as e:
-            await asyncio.sleep(e.value)
+            await asyncio.sleep(e.seconds)
             await message.reply_text(
                 text=media_info_text,
                 reply_markup=ForceReply(True)
@@ -77,7 +77,7 @@ async def rename_start(client, message):
                 reply_markup=ForceReply(True)
             )
         except FloodWait as e:
-            await asyncio.sleep(e.value)
+            await asyncio.sleep(e.seconds)
             await message.reply_text(
                 text=media_info_text,
                 reply_markup=ForceReply(True)

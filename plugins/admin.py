@@ -134,7 +134,7 @@ async def restart_bot(b, m):
             blocked +=1
             await digital_botz.delete_user(user['_id'])
         except FloodWait as e:
-            await asyncio.sleep(e.value)
+            await asyncio.sleep(e.seconds)
             failed += 1
         except PeerIdInvalid:
             failed += 1
@@ -145,7 +145,7 @@ async def restart_bot(b, m):
         try:
             await rkn.edit(f"<u>ʀᴇsᴛᴀʀᴛ ɪɴ ᴩʀᴏɢʀᴇꜱꜱ:</u>\n\n• ᴛᴏᴛᴀʟ ᴜsᴇʀs: {total_users}\n• sᴜᴄᴄᴇssғᴜʟ: {success}\n• ʙʟᴏᴄᴋᴇᴅ ᴜsᴇʀs: {blocked}\n• ᴅᴇʟᴇᴛᴇᴅ ᴀᴄᴄᴏᴜɴᴛs: {deactivated}\n• ᴜɴsᴜᴄᴄᴇssғᴜʟ: {failed}")
         except FloodWait as e:
-            await asyncio.sleep(e.value)
+            await asyncio.sleep(e.seconds)
     completed_restart = datetime.timedelta(seconds=int(time.time() - start_time))
     await rkn.edit(f"ᴄᴏᴍᴘʟᴇᴛᴇᴅ ʀᴇsᴛᴀʀᴛ: {completed_restart}\n\n• ᴛᴏᴛᴀʟ ᴜsᴇʀs: {total_users}\n• sᴜᴄᴄᴇssғᴜʟ: {success}\n• ʙʟᴏᴄᴋᴇᴅ ᴜsᴇʀs: {blocked}\n• ᴅᴇʟᴇᴛᴇᴅ ᴀᴄᴄᴏᴜɴᴛs: {deactivated}\n• ᴜɴsᴜᴄᴄᴇssғᴜʟ: {failed}")
     os.execl(sys.executable, sys.executable, *sys.argv)
@@ -265,7 +265,7 @@ async def send_msg(user_id, message):
         await message.copy(chat_id=int(user_id))
         return 200
     except FloodWait as e:
-        await asyncio.sleep(e.value)
+        await asyncio.sleep(e.seconds)
         return await send_msg(user_id, message)
     except InputUserDeactivated:
         logger.info(f"{user_id} : Dᴇᴀᴄᴛɪᴠᴀᴛᴇᴅ")
