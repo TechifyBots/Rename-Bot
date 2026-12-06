@@ -140,7 +140,7 @@ Downloads land in `Renames/`, metadata rewrites in `Metadata/`, every path is cl
 ```mermaid
 flowchart LR
     H["🔄 GET /"] --> GS["📊 get_status()<br/>cached counts 60s"]
-    H --> SP["🚀 network_speed_label()<br/>Ookla · cached 10min"]
+    H --> SP["🚀 network_speed_label()<br/>Cloudflare probe · cached 10min"]
     GS & SP --> T["📝 fill 17 placeholders<br/>welcome.html"]
     T --> R["🌐 styled dashboard"]
 ```
@@ -157,7 +157,6 @@ flowchart LR
   <img src="https://img.shields.io/badge/Kurigram-2.2.26_Pyrogram_fork-26A5E4?style=for-the-badge&logo=telegram&logoColor=white" alt="Kurigram" />
   <img src="https://img.shields.io/badge/aiohttp-3.14.3-2C5BB4?style=for-the-badge&logo=aiohttp&logoColor=white" alt="aiohttp" />
   <img src="https://img.shields.io/badge/ffmpeg-copy_codec_streaming-00704A?style=for-the-badge&logo=ffmpeg&logoColor=white" alt="ffmpeg" />
-  <img src="https://img.shields.io/badge/Ookla_speedtest-live_status-8B5CF6?style=for-the-badge&logo=speedtest&logoColor=white" alt="Ookla" />
   <img src="https://img.shields.io/badge/uvloop-event_loop-FFD43B?style=for-the-badge&logo=python&logoColor=black" alt="uvloop" />
 </p>
 
@@ -173,7 +172,7 @@ flowchart LR
 | Database | MongoDB (`pymongo` AsyncMongoClient) | `4.18.1` | `user` (profile + quota) · `premium` (expiry keyed by `id`, indexed) · `join_requests` · `fsub_cache` · `settings` — one shared client |
 | Media | ffmpeg / ffprobe | system (Docker-baked) | Duration probe, copy-codec metadata rewrite, 320px thumbnails (`Pillow 12.3.0`) |
 | Loop | uvloop | `0.22.1` | Fast event loop, stdlib fallback |
-| Metrics | psutil + Ookla speedtest | `7.2.2` | CPU/RAM/disk + live network label (10-min cache) |
+| Metrics | psutil + aiohttp | `7.2.2` | CPU/RAM/disk + live network label (10-min cache) |
 | Config | python-dotenv | `1.2.3` | 14 env vars (`config.py` ↔ `app.json` ↔ `render.yaml`, CI-checked) |
 | CI/CD | GitHub Actions + CodeQL + Dependabot | — | `build` · `audit` · `validate` gates, weekly CodeQL + pip updates |
 | Deploy | Docker · Heroku · Render · Koyeb/Railway | — | `Dockerfile` · `app.json` · `render.yaml` in repo |
@@ -314,9 +313,9 @@ python bot.py
 
 | Platform | File | Notes |
 |:---------|:-----|:------|
-| Docker (any host) | `Dockerfile` | `ffmpeg` + Ookla speedtest baked in; `CMD ["python", "bot.py"]` (`bot.py` entrypoint) |
+| Docker (any host) | `Dockerfile` | `ffmpeg` baked in; `CMD ["python", "bot.py"]` (`bot.py` entrypoint) |
 | Heroku | `app.json`, `Procfile`, `heroku.yml` | One-click via `app.json`; all 14 env vars declared |
-| Render | `render.yaml` (`runtime: docker`, health check `/`) | Docker build of `Dockerfile` (ffmpeg + Ookla inside), `autoDeploy: false`; all 14 env vars declared |
+| Render | `render.yaml` (`runtime: docker`, health check `/`) | Docker build of `Dockerfile` (ffmpeg inside), `autoDeploy: false`; all 14 env vars declared |
 | Koyeb / Railway | `Dockerfile` | Deploy from repo, use the Docker builder, set env vars below |
 
 ### Required environment variables

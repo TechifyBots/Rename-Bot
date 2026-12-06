@@ -23,19 +23,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
     TZ=Asia/Kolkata
 
-# Runtime-only apt deps. curl/gnupg exist for one RUN only (Ookla repo
-# setup) then purged so they don't bloat the final layer.
+# Runtime-only apt deps: ffmpeg for metadata/duration handling.
 RUN apt-get update && apt-get install -y --no-install-recommends \
         ffmpeg \
         tzdata \
         ca-certificates \
-        curl \
-        gnupg \
-    && curl -fsSL https://packagecloud.io/ookla/speedtest-cli/gpgkey | gpg --dearmor -o /usr/share/keyrings/ookla-speedtest.gpg \
-    && echo "deb [signed-by=/usr/share/keyrings/ookla-speedtest.gpg] https://packagecloud.io/ookla/speedtest-cli/debian/ bookworm main" > /etc/apt/sources.list.d/ookla.list \
-    && apt-get update && apt-get install -y --no-install-recommends speedtest \
-    && apt-get purge -y curl gnupg \
-    && apt-get autoremove -y \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
