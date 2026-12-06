@@ -19,8 +19,9 @@ from helper.utils import (
 from helper.database import digital_botz
 from helper.ffmpeg import change_metadata, get_duration
 from config import Config, rkn
-import os, time, asyncio
+import time, asyncio
 from html import escape
+from pathlib import Path
 import logging
 
 UPLOAD_TEXT = """Uploading Started...."""
@@ -182,7 +183,7 @@ async def upload_files(
     """
     try:
         # Check if file exists
-        if not os.path.exists(file_path):
+        if not Path(file_path).exists():
             return None, f"File not found: {file_path}"
         # Upload document files (2GB & 4GB)
         if upload_type == "document":
@@ -231,8 +232,7 @@ async def upload_doc(bot, update):
     await update.answer()
     rkn_processing = await update.message.edit("<code>Processing...</code>")
     # Creating Directory for Metadata
-    if not os.path.isdir("Metadata"):
-        os.mkdir("Metadata")
+    Path("Metadata").mkdir(exist_ok=True)
     user_id = int(update.message.chat.id)
     new_name = update.message.text
     new_filename_ = new_name.split(":-")[1]
@@ -290,7 +290,7 @@ async def upload_doc(bot, update):
             metadata_mode = False
     else:
         await rkn_processing.edit("<code>Try To Uploading....</code>")
-    duration = await get_duration(file_path if os.path.exists(file_path) else dl_path)
+    duration = await get_duration(file_path if Path(file_path).exists() else dl_path)
     ph_path = None
     c_caption = user_data.get("caption", None)
     c_thumb = user_data.get("file_id", None)
@@ -319,7 +319,7 @@ async def upload_doc(bot, update):
             else:
                 ph_path = await bot.download_media(media.thumbs[0].file_id)
 
-            if ph_path and os.path.exists(ph_path):
+            if ph_path and Path(ph_path).exists():
                 with Image.open(ph_path) as img:
                     img.convert("RGB").resize(
                         (320, 320), Image.Resampling.LANCZOS
@@ -331,7 +331,7 @@ async def upload_doc(bot, update):
     upload_type = update.data.split("#")[1]
     # Use the correct file path based on metadata mode
     final_file_path = (
-        metadata_path if metadata_mode and os.path.exists(metadata_path) else file_path
+        metadata_path if metadata_mode and Path(metadata_path).exists() else file_path
     )
     if media.file_size > 2000 * 1024 * 1024:
         # Upload file using unified function for large files
