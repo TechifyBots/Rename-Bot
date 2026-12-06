@@ -168,7 +168,7 @@ flowchart LR
 | Layer | Technology | Version | Role |
 |:------|:-----------|:--------|:-----|
 | Language | Python | **3.14.7** (`python:3.14-slim` in Docker) | Async runtime, pinned in `.python-version` |
-| Telegram | Kurigram (+ TgCryptoRust) | `2.2.28` / `1.3.1` | Pyrogram fork — bot + user-session clients, `workers=200` |
+| Telegram | Kurigram (+ kuricrypt) | `2.2.28` / `0.1.2` | Pyrogram fork — bot + user-session clients, `workers=200` |
 | Web | aiohttp | `3.14.3` | Status dashboard (`/`, 17-placeholder template) |
 | Database | MongoDB (`pymongo` AsyncMongoClient) | `4.18.1` | `user` (profile + quota) · `premium` (expiry keyed by `id`, indexed) · `join_requests` · `fsub_cache` · `settings` — one shared client |
 | Media | ffmpeg / ffprobe | system (Docker-baked) | Duration probe, copy-codec metadata rewrite, 320px thumbnails (`Pillow 12.3.0`) |
