@@ -2,7 +2,13 @@ import logging
 import datetime
 import time
 from pyrogram import Client, filters, StopPropagation, enums
-from pyrogram.types import Message, InlineKeyboardButton, InlineKeyboardMarkup, ChatJoinRequest, ChatMemberUpdated
+from pyrogram.types import (
+    Message,
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+    ChatJoinRequest,
+    ChatMemberUpdated,
+)
 from pyrogram.errors import UserNotParticipant
 from config import Config
 from helper.database import digital_botz
@@ -26,6 +32,7 @@ _invite_cache = {}
 # prompt they already have, so repeat messages cannot be turned into message spam.
 PROMPT_COOLDOWN = 15
 
+
 class TechifyBots:
     def __init__(self):
         # Same client as the main Database instance, not a second pool.
@@ -37,8 +44,11 @@ class TechifyBots:
     async def add_join_req(self, user_id: int, channel_id: int):
         await self.join_requests.update_one(
             {"user_id": user_id},
-            {"$addToSet": {"channels": channel_id}, "$set": {"created_at": datetime.datetime.now(datetime.timezone.utc)}},
-            upsert=True
+            {
+                "$addToSet": {"channels": channel_id},
+                "$set": {"created_at": datetime.datetime.now(datetime.timezone.utc)},
+            },
+            upsert=True,
         )
 
     async def del_join_req(self):
@@ -48,8 +58,13 @@ class TechifyBots:
     async def save_fsub_msg(self, user_id: int, message_id: int):
         await self.fsub_cache.update_one(
             {"user_id": user_id},
-            {"$set": {"message_id": message_id, "created_at": datetime.datetime.now(datetime.timezone.utc)}},
-            upsert=True
+            {
+                "$set": {
+                    "message_id": message_id,
+                    "created_at": datetime.datetime.now(datetime.timezone.utc),
+                }
+            },
+            upsert=True,
         )
 
     async def get_fsub_msg(self, user_id: int):
@@ -58,7 +73,9 @@ class TechifyBots:
     async def delete_fsub_msg_db(self, user_id: int):
         await self.fsub_cache.delete_one({"user_id": user_id})
 
+
 tb = TechifyBots()
+
 
 async def _clear_prompt(bot: Client, user_id: int, doc: dict):
     msg_id = doc.get("message_id")
@@ -66,8 +83,11 @@ async def _clear_prompt(bot: Client, user_id: int, doc: dict):
         try:
             await bot.delete_messages(user_id, msg_id)
         except Exception as e:
-            logger.warning("FSUB: could not delete prompt %s for %s: %s", msg_id, user_id, e)
+            logger.warning(
+                "FSUB: could not delete prompt %s for %s: %s", msg_id, user_id, e
+            )
     await tb.delete_fsub_msg_db(user_id)
+
 
 async def _is_member(bot: Client, user_id: int, channel_id: int):
     """True/False when Telegram answered, None when it could not be asked."""
@@ -76,7 +96,9 @@ async def _is_member(bot: Client, user_id: int, channel_id: int):
     except UserNotParticipant:
         return False
     except Exception as e:
-        logger.error("FSUB: cannot verify user %s in channel %s: %s", user_id, channel_id, e)
+        logger.error(
+            "FSUB: cannot verify user %s in channel %s: %s", user_id, channel_id, e
+        )
         return None
 
     if member.status in JOINED_STATUSES:
@@ -84,11 +106,13 @@ async def _is_member(bot: Client, user_id: int, channel_id: int):
     # A restricted (muted) user is still in the channel, a banned one is not.
     return member.status == enums.ChatMemberStatus.RESTRICTED and bool(member.is_member)
 
+
 async def check_all_channels_joined(bot: Client, user_id: int) -> bool:
     for channel_id in (*Config.AUTH_CHANNELS, *Config.AUTH_REQ_CHANNELS):
         if await _is_member(bot, user_id, channel_id) is not True:
             return False
     return True
+
 
 async def auto_delete_fsub_and_start(client: Client, user_id: int):
     if not await check_all_channels_joined(client, user_id):
@@ -103,11 +127,20 @@ async def auto_delete_fsub_and_start(client: Client, user_id: int):
             user_id,
             f"<b>{user.mention},\n\nʏᴏᴜ ʜᴀᴠᴇ ᴊᴏɪɴᴇᴅ ᴀʟʟ ʀᴇǫᴜɪʀᴇᴅ ᴄʜᴀɴɴᴇʟs.\n\nᴄʟɪᴄᴋ ᴛʜᴇ ʙᴜᴛᴛᴏɴ ʙᴇʟᴏᴡ ᴛᴏ ᴄᴏɴᴛɪɴᴜᴇ</b>",
             reply_markup=InlineKeyboardMarkup(
-                [[InlineKeyboardButton("▶️ 𝖲𝗍𝖺𝗋𝗍", url=f"https://telegram.me/{bot_username}?start=start", style=enums.ButtonStyle.PRIMARY)]]
-            )
+                [
+                    [
+                        InlineKeyboardButton(
+                            "▶️ 𝖲𝗍𝖺𝗋𝗍",
+                            url=f"https://telegram.me/{bot_username}?start=start",
+                            style=enums.ButtonStyle.PRIMARY,
+                        )
+                    ]
+                ]
+            ),
         )
     except Exception:
         logger.exception("FSUB: could not send start link to %s", user_id)
+
 
 @Client.on_chat_join_request(filters.chat(Config.AUTH_REQ_CHANNELS))
 async def join_reqs(client: Client, message: ChatJoinRequest):
@@ -120,23 +153,35 @@ async def join_reqs(client: Client, message: ChatJoinRequest):
         logger.exception("FSUB: could not record join request for %s", user_id)
     await auto_delete_fsub_and_start(client, user_id)
 
+
 @Client.on_chat_member_updated(filters.chat(Config.AUTH_CHANNELS))
 async def check_normal_join(client: Client, message: ChatMemberUpdated):
-    if message.from_user and message.new_chat_member and message.new_chat_member.status in [
-        enums.ChatMemberStatus.MEMBER,
-        enums.ChatMemberStatus.ADMINISTRATOR,
-        enums.ChatMemberStatus.OWNER
-    ]:
+    if (
+        message.from_user
+        and message.new_chat_member
+        and message.new_chat_member.status
+        in [
+            enums.ChatMemberStatus.MEMBER,
+            enums.ChatMemberStatus.ADMINISTRATOR,
+            enums.ChatMemberStatus.OWNER,
+        ]
+    ):
         await auto_delete_fsub_and_start(client, message.from_user.id)
 
-@Client.on_message(filters.command("delreq") & filters.private & filters.user(Config.ADMIN))
+
+@Client.on_message(
+    filters.command("delreq") & filters.private & filters.user(Config.ADMIN)
+)
 async def del_requests(client: Client, message: Message):
     try:
         await tb.del_join_req()
     except Exception:
         logger.exception("FSUB: could not clear join request cache")
         return await message.reply("<b>⚠️ Could not clear the cache, check logs.</b>")
-    await message.reply("<b>⚙ Cleared join request records and pending membership prompts.</b>")
+    await message.reply(
+        "<b>⚙ Cleared join request records and pending membership prompts.</b>"
+    )
+
 
 async def _invite_link(bot: Client, channel_id: int, join_request: bool) -> str:
     key = (channel_id, join_request)
@@ -147,13 +192,17 @@ async def _invite_link(bot: Client, channel_id: int, join_request: bool) -> str:
         return cached[0]
 
     if Config.FSUB_EXPIRE > 0:
-        expire_date = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=Config.FSUB_EXPIRE)
+        expire_date = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(
+            minutes=Config.FSUB_EXPIRE
+        )
         expires_at = now + Config.FSUB_EXPIRE * 60 - 30
     else:
         expire_date = None
         expires_at = float("inf")  # permanent link, cacheable for the process lifetime
 
-    invite = await bot.create_chat_invite_link(channel_id, expire_date=expire_date, creates_join_request=join_request)
+    invite = await bot.create_chat_invite_link(
+        channel_id, expire_date=expire_date, creates_join_request=join_request
+    )
     _invite_cache[key] = (invite.invite_link, expires_at)
     return invite.invite_link
 
@@ -180,7 +229,9 @@ async def _pending_joins(bot: Client, user_id: int):
             link = await _invite_link(bot, channel_id, join_request)
             joinable.append((chat.title, link))
         except Exception as e:
-            logger.error("FSUB: cannot build invite link for channel %s: %s", channel_id, e)
+            logger.error(
+                "FSUB: cannot build invite link for channel %s: %s", channel_id, e
+            )
             unverifiable.append(channel_id)
 
     return joinable, unverifiable
@@ -236,7 +287,13 @@ async def get_fsub(bot: Client, message: Message) -> bool:
             buttons.append(row)
 
         buttons.append(
-            [InlineKeyboardButton("🔄 𝖳𝗋𝗒 𝖠𝗀𝖺𝗂𝗇", url=f"https://telegram.me/{bot_username}?start=start", style=enums.ButtonStyle.PRIMARY)]
+            [
+                InlineKeyboardButton(
+                    "🔄 𝖳𝗋𝗒 𝖠𝗀𝖺𝗂𝗇",
+                    url=f"https://telegram.me/{bot_username}?start=start",
+                    style=enums.ButtonStyle.PRIMARY,
+                )
+            ]
         )
 
         text = (
@@ -254,11 +311,21 @@ async def get_fsub(bot: Client, message: Message) -> bool:
     except Exception:
         # getattr: from_user itself may be None, and naming user_id here would then
         # raise UnboundLocalError, which is what lets the update reach the handlers.
-        logger.exception("FSUB: gate failed for %s, denying access", getattr(message.from_user, "id", None))
+        logger.exception(
+            "FSUB: gate failed for %s, denying access",
+            getattr(message.from_user, "id", None),
+        )
         return False
 
 
-@Client.on_message(filters.private & ~filters.user(Config.ADMIN) & ~filters.bot & ~filters.service & ~filters.me, group=-10)
+@Client.on_message(
+    filters.private
+    & ~filters.user(Config.ADMIN)
+    & ~filters.bot
+    & ~filters.service
+    & ~filters.me,
+    group=-10,
+)
 async def global_fsub_checker(client: Client, message: Message):
     if not Config.IS_FSUB:
         return

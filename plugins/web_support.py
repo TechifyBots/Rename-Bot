@@ -19,6 +19,7 @@ bot_info = {"name": "Rename Bot", "username": ""}
 _COUNTS_TTL = 60
 _counts_cache = (0.0, 0, "Disabled ✅")
 
+
 async def _cached_counts():
     global _counts_cache
     ts, users, premium = _counts_cache
@@ -27,19 +28,26 @@ async def _cached_counts():
     users = await digital_botz.total_users_count()
     premium = (
         await digital_botz.total_premium_users_count()
-        if Config.PREMIUM_MODE else "Disabled ✅"
+        if Config.PREMIUM_MODE
+        else "Disabled ✅"
     )
     _counts_cache = (time.monotonic(), users, premium)
     return users, premium
 
-_TEMPLATE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "templates", "welcome.html")
+
+_TEMPLATE_PATH = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "..", "templates", "welcome.html"
+)
 with open(_TEMPLATE_PATH, encoding="utf-8") as f:
     _WELCOME_TEMPLATE = f.read()
+
 
 async def get_status():
     # Calculate your bot status metrics
     total_users, total_premium_users = await _cached_counts()
-    currentTime = time.strftime("%Hh%Mm%Ss", time.gmtime(time.time() - Config.BOT_UPTIME))    
+    currentTime = time.strftime(
+        "%Hh%Mm%Ss", time.gmtime(time.time() - Config.BOT_UPTIME)
+    )
     total, used, free = shutil.disk_usage(".")
     total = humanbytes(total)
     used = humanbytes(used)
@@ -49,7 +57,7 @@ async def get_status():
     recv = humanbytes(net.bytes_recv)
     cpu_usage = await asyncio.to_thread(psutil.cpu_percent, 0.5)
     ram_usage = psutil.virtual_memory().percent
-    disk_usage = psutil.disk_usage('/').percent
+    disk_usage = psutil.disk_usage("/").percent
     return {
         "status": "Operational",
         "version": __version__,
@@ -67,7 +75,10 @@ async def get_status():
         "sent": sent,
         "recv": recv,
     }
+
+
 TechifyBots = web.RouteTableDef()
+
 
 @TechifyBots.get("/", allow_head=True)
 async def root_route_handler(request):
@@ -94,11 +105,13 @@ async def root_route_handler(request):
     html_content = _WELCOME_TEMPLATE
     for placeholder, value in data.items():
         html_content = html_content.replace(placeholder, value)
-    return web.Response(text=html_content, content_type='text/html')
+    return web.Response(text=html_content, content_type="text/html")
+
 
 @TechifyBots.get("/favicon.ico", allow_head=True)
 async def favicon_handler(request):
     return web.Response(status=204)
+
 
 async def web_server():
     web_app = web.Application(client_max_size=30000000)

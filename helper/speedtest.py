@@ -18,7 +18,7 @@ class SpeedResult:
 
     def __init__(self, speed=None, ping=None, server=None):
         self.speed = speed  # download Mbps or None when the test failed
-        self.ping = ping    # ms or None
+        self.ping = ping  # ms or None
         self.server = server
         self.measured_at = time.time()
 
@@ -38,7 +38,9 @@ def _run_cmd(cmd):
 
 
 def _run_official() -> dict:
-    out = _run_cmd([shutil.which("speedtest"), "--accept-license", "--accept-gdpr", "-f", "json"])
+    out = _run_cmd(
+        [shutil.which("speedtest"), "--accept-license", "--accept-gdpr", "-f", "json"]
+    )
     data = json.loads(out)
     # Official CLI: download.bandwidth is bytes/sec, ping.latency is ms.
     return {
@@ -84,7 +86,9 @@ def _run_sync() -> SpeedResult:
     if cli or (official and not runners):
         runners.append(_run_speedtest_cli)
     if not runners:
-        logger.warning("speedtest: no Ookla client found (install 'speedtest' or 'speedtest-cli')")
+        logger.warning(
+            "speedtest: no Ookla client found (install 'speedtest' or 'speedtest-cli')"
+        )
         return SpeedResult()
 
     for runner in runners:
