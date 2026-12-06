@@ -1,4 +1,5 @@
-import math, time, re, datetime, os
+import math, time, re, datetime
+from pathlib import Path
 from zoneinfo import ZoneInfo
 from config import Config, rkn 
 from pyrogram.enums import ButtonStyle
@@ -117,8 +118,8 @@ async def add_prefix_suffix(input_string, prefix='', suffix=''):
 
 async def remove_path(*paths):
     for path in paths:
-        if path and os.path.lexists(path):
-            os.remove(path)
+        if path:
+            Path(path).unlink(missing_ok=True)
 
 async def metadata_text(metadata_text):
     author = None

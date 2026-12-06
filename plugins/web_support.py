@@ -3,7 +3,7 @@ import asyncio
 import time
 import psutil
 import shutil
-import os
+from pathlib import Path
 from string import Template
 from config import Config
 from plugins import __version__
@@ -33,9 +33,7 @@ async def _cached_counts():
     _counts_cache = (time.monotonic(), users, premium)
     return users, premium
 
-_TEMPLATE_PATH = os.path.join(
-    os.path.dirname(os.path.abspath(__file__)), "..", "templates", "welcome.html"
-)
+_TEMPLATE_PATH = Path(__file__).resolve().parent.parent / "templates" / "welcome.html"
 with open(_TEMPLATE_PATH, encoding="utf-8") as f:
     _WELCOME_TEMPLATE = Template(f.read())
 

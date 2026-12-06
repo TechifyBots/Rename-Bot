@@ -1,4 +1,6 @@
 import os, time
+from pathlib import Path
+
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -25,8 +27,8 @@ class Config(object):
     DB_URL = os.environ.get("DB_URL", "")
 
     # logging - canonical log path for setup and the /logs command
-    LOG_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "BotLog.txt")
- 
+    LOG_FILE = str(Path(__file__).resolve().parent / "BotLog.txt")
+
     # other configs
     PIC = os.environ.get("PIC", "https://i.ibb.co/YTk9gzhY/IMG-20250906-144306-804.jpg")
     ADMIN = _int_env("ADMIN", 0)

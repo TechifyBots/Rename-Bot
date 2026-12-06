@@ -2,6 +2,7 @@ from config import Config
 from helper.database import digital_botz
 from helper.utils import get_seconds, humanbytes
 import os, sys, time, asyncio, logging, datetime, traceback
+from pathlib import Path
 from zoneinfo import ZoneInfo
 from pyrogram.types import Message, LinkPreviewOptions
 from pyrogram import Client, filters
@@ -228,10 +229,9 @@ async def _banned_users(_, m: Message):
                 f"<b>Banned on</b>: <code>{banned_on}</code>, <b>Reason</b>: <code>{escape(str(ban_reason))}</code>\n\n"
     reply_text = f"Total banned user(s): <code>{banned_usr_count}</code>\n\n{text}"
     if len(reply_text) > 4096:
-        with open('banned-users.txt', 'w') as f:
-            f.write(reply_text)
-        await m.reply_document('banned-users.txt')
-        os.remove('banned-users.txt')
+        Path("banned-users.txt").write_text(reply_text, encoding="utf-8")
+        await m.reply_document("banned-users.txt")
+        Path("banned-users.txt").unlink(missing_ok=True)
         return
     await m.reply_text(reply_text)
      

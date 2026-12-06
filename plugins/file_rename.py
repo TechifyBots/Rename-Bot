@@ -8,8 +8,9 @@ from helper.utils import progress_for_pyrogram, convert, humanbytes, add_prefix_
 from helper.database import digital_botz
 from helper.ffmpeg import change_metadata, get_duration
 from config import Config, rkn
-import os, time, asyncio
+import time, asyncio
 from html import escape
+from pathlib import Path
 import logging
 
 UPLOAD_TEXT = """Uploading Started...."""
@@ -121,7 +122,7 @@ async def upload_files(bot, sender_id, upload_type, file_path, ph_path, caption,
     """
     try:
         # Check if file exists
-        if not os.path.exists(file_path):
+        if not Path(file_path).exists():
             return None, f"File not found: {file_path}"
         # Upload document files (2GB & 4GB)
         if upload_type == "document":
@@ -166,9 +167,8 @@ async def upload_doc(bot, update):
     await update.answer()
     rkn_processing = await update.message.edit("<code>Processing...</code>")
     # Creating Directory for Metadata
-    if not os.path.isdir("Metadata"):
-        os.mkdir("Metadata")
-    user_id = int(update.message.chat.id) 
+    Path("Metadata").mkdir(exist_ok=True)
+    user_id = int(update.message.chat.id)
     new_name = update.message.text
     new_filename_ = new_name.split(":-")[1]
     user_data = await digital_botz.get_user_data(user_id)
@@ -214,7 +214,7 @@ async def upload_doc(bot, update):
             metadata_mode = False
     else:
         await rkn_processing.edit("<code>Try To Uploading....</code>")
-    duration = await get_duration(file_path if os.path.exists(file_path) else dl_path)
+    duration = await get_duration(file_path if Path(file_path).exists() else dl_path)
     ph_path = None
     c_caption = user_data.get('caption', None)
     c_thumb = user_data.get('file_id', None)
@@ -228,25 +228,29 @@ async def upload_doc(bot, update):
                  await digital_botz.set_used_limit(user_id, used_remove)
              return await rkn_processing.edit(text=f"Yᴏᴜʀ Cᴀᴩᴛɪᴏɴ Eʀʀᴏʀ Exᴄᴇᴩᴛ Kᴇyᴡᴏʀᴅ Aʀɢᴜᴍᴇɴᴛ ●> ({escape(str(e))})")             
     else:
-         caption = f"<b>{escape(str(new_filename))}</b>\n\n<b>User:</b> {escape(str(update.from_user.first_name))}\n<b>User ID:</b> <code>{user_id}</code>"
-    if (media.thumbs or c_thumb):
-         # downloading thumbnail path
-         try:
-             if c_thumb:
-                 ph_path = await bot.download_media(c_thumb) 
-             else:
-                 ph_path = await bot.download_media(media.thumbs[0].file_id)
-             
-             if ph_path and os.path.exists(ph_path):
-                 with Image.open(ph_path) as img:
-                     img.convert("RGB").resize((320, 320), Image.Resampling.LANCZOS).save(ph_path, "JPEG")
-         except Exception as e:
-             logger.exception("Error processing thumbnail: %s", e)
-             ph_path = None
+        caption = f"<b>{escape(str(new_filename))}</b>\n\n<b>User:</b> {escape(str(update.from_user.first_name))}\n<b>User ID:</b> <code>{user_id}</code>"
+    if media.thumbs or c_thumb:
+        # downloading thumbnail path
+        try:
+            if c_thumb:
+                ph_path = await bot.download_media(c_thumb)
+            else:
+                ph_path = await bot.download_media(media.thumbs[0].file_id)
+
+            if ph_path and Path(ph_path).exists():
+                with Image.open(ph_path) as img:
+                    img.convert("RGB").resize(
+                        (320, 320), Image.Resampling.LANCZOS
+                    ).save(ph_path, "JPEG")
+        except Exception as e:
+            logger.exception("Error processing thumbnail: %s", e)
+            ph_path = None
 
     upload_type = update.data.split("#")[1]
     # Use the correct file path based on metadata mode
-    final_file_path = metadata_path if metadata_mode and os.path.exists(metadata_path) else file_path
+    final_file_path = (
+        metadata_path if metadata_mode and Path(metadata_path).exists() else file_path
+    )
     if media.file_size > 2000 * 1024 * 1024:
         # Upload file using unified function for large files
         filw, error = await upload_files(
