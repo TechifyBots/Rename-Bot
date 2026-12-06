@@ -26,6 +26,9 @@ logging.getLogger("pymongo").setLevel(logging.WARNING)
 
 logger = logging.getLogger(__name__)
 
+# Bounds for graceful shutdown: a hung stop/close must not block exit forever.
+SHUTDOWN_TIMEOUT = 30
+DB_CLOSE_TIMEOUT = 10
 class TechifyBots(Client):
     def __init__(self):
         super().__init__(
@@ -118,9 +121,17 @@ def main():
     async def start_services():
         stop_event = asyncio.Event()
         loop = asyncio.get_running_loop()
+
+        def _on_signal():
+            if stop_event.is_set():
+                logger.warning(
+                    "Shutdown already in progress; waiting for bounded stops"
+                )
+            stop_event.set()
+
         for sig in (signal.SIGINT, signal.SIGTERM):
             try:
-                loop.add_signal_handler(sig, stop_event.set)
+                loop.add_signal_handler(sig, _on_signal)
             except (NotImplementedError, RuntimeError):
                 pass  # event loop/platform without signal handler support
 
@@ -129,6 +140,8 @@ def main():
             if Config.STRING_SESSION:
                 started.append(app)
                 await app.start()
+                if stop_event.is_set():
+                    return  # shutdown requested during startup; skip tb start
             started.append(tb)
             await tb.start()
             await stop_event.wait()
@@ -136,11 +149,11 @@ def main():
             logger.info("⏳ Shutting down gracefully...")
             for client in reversed(started):
                 try:
-                    await client.stop()
+                    await asyncio.wait_for(client.stop(), SHUTDOWN_TIMEOUT)
                 except Exception:
                     logging.getLogger(__name__).exception("failed to stop a client")
             try:
-                await digital_botz.close()
+                await asyncio.wait_for(digital_botz.close(), DB_CLOSE_TIMEOUT)
             except Exception:
                 logging.getLogger(__name__).exception("failed to close database")
 
