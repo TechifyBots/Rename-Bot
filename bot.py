@@ -122,9 +122,9 @@ def main():
     try:
         import uvloop
 
-        uvloop.install()
+        loop_factory = uvloop.new_event_loop
     except ImportError:
-        pass  # stdlib loop still works
+        loop_factory = None  # stdlib loop still works
 
     async def start_services():
         stop_event = asyncio.Event()
@@ -156,7 +156,8 @@ def main():
                 logging.getLogger(__name__).exception("failed to close database")
 
     try:
-        asyncio.run(start_services())
+        with asyncio.Runner(loop_factory=loop_factory) as runner:
+            runner.run(start_services())
     except KeyboardInterrupt:
         logger.info("🛑 Bot stopped by user!")
 
