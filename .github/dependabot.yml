@@ -9,6 +9,12 @@ updates:
     # a layer bump can change button/media behaviour.
     open-pull-requests-limit: 5
 
+  # Keeps the pinned Python base image current.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+
   # Keeps actions/checkout, setup-python, codeql-action pinned current.
   - package-ecosystem: github-actions
     directory: /

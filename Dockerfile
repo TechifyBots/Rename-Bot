@@ -1,46 +1,31 @@
-# ---------- builder: resolve + build wheels (dropped, never shipped) ----------
-FROM python:3.14-slim AS builder
-
-ENV PIP_NO_CACHE_DIR=1
-
-RUN apt-get update && apt-get install -y --no-install-recommends \
-        build-essential \
-    && rm -rf /var/lib/apt/lists/*
-
-WORKDIR /wheels
-
-COPY requirements.txt .
-
-RUN pip install --upgrade pip && \
-    pip wheel --wheel-dir /wheels -r requirements.txt
-
-
-# ---------- runtime: minimal deploy image ----------
-FROM python:3.14-slim
+# syntax=docker/dockerfile:1
+FROM python:3.14.7-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PIP_NO_CACHE_DIR=1 \
     TZ=Asia/Kolkata
 
-# Runtime-only apt deps: ffmpeg for metadata/duration handling.
-RUN apt-get update && apt-get install -y --no-install-recommends \
+# ffmpeg: metadata rewrite + duration probes. tzdata: TZ env above.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        ca-certificates \
         ffmpeg \
         tzdata \
-        ca-certificates \
     && rm -rf /var/lib/apt/lists/*
+
+# Non-root user; /app stays writable (log file, downloads, session file).
+RUN groupadd --system app \
+    && useradd --system --gid app --no-log-init app \
+    && mkdir -p /app \
+    && chown app:app /app
 
 WORKDIR /app
 
-COPY --from=builder /wheels /wheels
-RUN pip install --upgrade pip && \
-    pip install --no-cache-dir /wheels/*.whl && \
-    rm -rf /wheels
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
-COPY . .
-
-# Pre-compile bytecode so cold start skips recompilation (compileall writes
-# explicitly even with PYTHONDONTWRITEBYTECODE=1).
+COPY --chown=app:app . .
 RUN python -m compileall -q bot.py config.py helper plugins
 
+USER app
 CMD ["python", "bot.py"]
