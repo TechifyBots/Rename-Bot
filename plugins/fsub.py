@@ -97,7 +97,7 @@ async def auto_delete_fsub_and_start(client: Client, user_id: int):
     if doc:
         await _clear_prompt(client, user_id, doc)
     user = await client.get_users(user_id)
-    bot_username = getattr(client, "username", "")  # cached by set_identity() in bot.start()
+    bot_username = client.me.username if client.me and client.me.username else ""
     try:
         await client.send_message(
             user_id,
@@ -109,10 +109,7 @@ async def auto_delete_fsub_and_start(client: Client, user_id: int):
     except Exception:
         logger.exception("FSUB: could not send start link to %s", user_id)
 
-def is_auth_req_channel(_, __, update):
-    return update.chat.id in Config.AUTH_REQ_CHANNELS
-
-@Client.on_chat_join_request(filters.create(is_auth_req_channel))
+@Client.on_chat_join_request(filters.chat(Config.AUTH_REQ_CHANNELS))
 async def join_reqs(client: Client, message: ChatJoinRequest):
     user_id = message.from_user.id
     try:
@@ -227,7 +224,7 @@ async def get_fsub(bot: Client, message: Message) -> bool:
             await tb.save_fsub_msg(user_id, msg.id)
             return False
 
-        bot_username = getattr(bot, "username", "")  # cached by set_identity()
+        bot_username = bot.me.username if bot.me and bot.me.username else ""
         buttons = []
 
         for i in range(0, len(joinable), 2):

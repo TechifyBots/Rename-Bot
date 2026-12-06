@@ -90,8 +90,7 @@ async def refunc(client, message):
             return  # handled by metadata.save_metadata_code
         new_name = message.text 
         await message.delete() 
-        msg = await client.get_messages(message.chat.id, reply_message.id)
-        file = msg.reply_to_message
+        file = reply_message.reply_to_message
         media = getattr(file, file.media.value)
         if not "." in new_name:
             # file_name can be None for some uploads; fall back to mkv like the no-dot case

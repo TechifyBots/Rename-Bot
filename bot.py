@@ -26,19 +26,6 @@ logging.getLogger("pymongo").setLevel(logging.WARNING)
 
 logger = logging.getLogger(__name__)
 
-async def set_identity(client: Client):
-    """Fetch the client's own identity once and cache it as attributes.
-
-    Pyrogram does not expose username/mention as properties, so every consumer
-    (web status page, fsub deep links, about text) reads them from the client.
-    """
-    me = await client.get_me()
-    client.id = me.id
-    client.username = me.username
-    client.first_name = me.first_name
-    client.mention = me.mention
-    return me
-
 class TechifyBots(Client):
     def __init__(self):
         super().__init__(
@@ -56,7 +43,7 @@ class TechifyBots(Client):
          
     async def start(self):
         await super().start()
-        me = await set_identity(self)
+        me = self.me
         try:
             await digital_botz.ensure_indexes()
         except Exception:
@@ -140,7 +127,6 @@ def main():
         started = []
         try:
             if Config.STRING_SESSION:
-                await set_identity(app)
                 started.append(app)
                 await app.start()
             started.append(tb)

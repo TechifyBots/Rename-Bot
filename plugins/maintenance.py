@@ -77,10 +77,9 @@ async def maintenance_blocker(client:Client,m:Message):
 
 @Client.on_message(filters.command("maintenance") & filters.private & filters.user(Config.ADMIN))
 async def maintenance_cmd(_,m:Message):
-    args=m.text.split(maxsplit=1)
-    if len(args)<2:
+    if len(m.command)<2:
         return await m.reply("Usage: /maintenance [on/off]")
-    status=args[1].lower()
+    status=m.command[1].lower()
     if status=="on":
         if await tb.get_maintenance():
             return await m.reply("⚠️ Maintenance mode is already enabled.")
