@@ -171,7 +171,7 @@ flowchart LR
 | Telegram | Kurigram (+ kuricrypt) | `2.2.28` / `0.1.2` | Pyrogram fork — bot + user-session clients, `workers=200` |
 | Web | aiohttp | `3.14.3` | Status dashboard (`/`, 17-placeholder template) |
 | Database | MongoDB (`pymongo` AsyncMongoClient) | `4.18.1` | `user` (profile + quota) · `premium` (expiry keyed by `id`, indexed) · `join_requests` · `fsub_cache` · `settings` — one shared client |
-| Media | ffmpeg / ffprobe | system (Docker-baked) | Duration probe, copy-codec metadata rewrite, 320px thumbnails (`Pillow 12.3.0`) |
+| Media | ffmpeg / ffprobe | system (Docker-baked) | Duration probe, copy-codec metadata rewrite, 320px thumbnails (`Pillow 13.0.0`) |
 | Loop | uvloop | `0.22.1` | Fast event loop, stdlib fallback |
 | Metrics | psutil + Ookla speedtest | `7.2.2` | CPU/RAM/disk + live network label (10-min cache) |
 | Config | python-dotenv | `1.2.3` | 14 env vars (`config.py` ↔ `app.json` ↔ `render.yaml`, CI-checked) |
