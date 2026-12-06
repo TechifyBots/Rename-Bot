@@ -1,3 +1,4 @@
+import itertools
 import logging
 import datetime
 import time
@@ -278,12 +279,12 @@ async def get_fsub(bot: Client, message: Message) -> bool:
         bot_username = bot.me.username if bot.me and bot.me.username else ""
         buttons = []
 
-        for i in range(0, len(joinable), 2):
+        n = 0
+        for pair in itertools.batched(joinable, 2):
             row = []
-            for j in range(2):
-                if i + j < len(joinable):
-                    title, link = joinable[i + j]
-                    row.append(InlineKeyboardButton(f"{i + j + 1}. {title}", url=link))
+            for title, link in pair:
+                n += 1
+                row.append(InlineKeyboardButton(f"{n}. {title}", url=link))
             buttons.append(row)
 
         buttons.append(

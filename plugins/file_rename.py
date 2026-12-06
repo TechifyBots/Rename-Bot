@@ -11,7 +11,6 @@ from pyrogram.types import (
 from PIL import Image
 from helper.utils import (
     progress_for_pyrogram,
-    convert,
     humanbytes,
     add_prefix_suffix,
     remove_path,
@@ -19,6 +18,8 @@ from helper.utils import (
 from helper.database import digital_botz
 from helper.ffmpeg import change_metadata, get_duration
 from config import Config, rkn
+from datetime import timedelta
+
 import time, asyncio
 from html import escape
 from pathlib import Path
@@ -300,7 +301,7 @@ async def upload_doc(bot, update):
             caption = c_caption.format(
                 filename=escape(str(new_filename)),
                 filesize=escape(humanbytes(media.file_size)),
-                duration=escape(str(convert(duration))),
+                duration=escape(str(timedelta(seconds=duration))),
             )
         except Exception as e:
             if bot.premium and bot.uploadlimit:
