@@ -179,8 +179,8 @@ jobs:
           import re, sys
           html = open("templates/welcome.html", encoding="utf-8").read()
           src = open("plugins/web_support.py", encoding="utf-8").read()
-          in_html = set(re.findall(r"\{\{[a-z_]+\}\}", html))
-          in_code = set(re.findall(r"\{\{[a-z_]+\}\}", src))
+          in_html = set(re.findall(r"\$([a-z_]+)", html))
+          in_code = set(re.findall(r'"([a-z_]+)"\s*:', src))
           missing = in_html - in_code
           if missing:
               print(f"placeholders in welcome.html with no data key: {sorted(missing)}"); sys.exit(1)

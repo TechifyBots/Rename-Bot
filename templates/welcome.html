@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{bot_name}} - Bot Status</title>
+    <title>$bot_name - Bot Status</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         /* Base styles */
@@ -469,7 +469,7 @@
 <body>
     <!-- Loading Screen -->
     <div class="loading-screen" id="loadingScreen">
-        <div class="loading-logo">{{bot_name}}</div>
+        <div class="loading-logo">$bot_name</div>
         <div class="loading-spinner"></div>
         <div class="loading-text">Initializing Status Dashboard...</div>
     </div>
@@ -484,7 +484,7 @@
     <!-- Main Content -->
     <div class="container">
         <div class="logo-container">
-            <div class="logo">{{bot_name}}</div>
+            <div class="logo">$bot_name</div>
             <div class="tagline">Advanced Automation Solutions</div>
         </div>
 
@@ -502,29 +502,29 @@
                 <div class="status-details">
                     <div class="status-item">
                         <div class="status-label">Status</div>
-                        <div class="status-value">{{bot_status}}</div>
+                        <div class="status-value">$bot_status</div>
                     </div>
                     <div class="status-item">
                         <div class="status-label">Version</div>
-                        <div class="status-value">{{bot_version}}</div>
+                        <div class="status-value">$bot_version</div>
                     </div>
                     <div class="status-item">
                         <div class="status-label">Bot</div>
-                        <div class="status-value">{{bot_username}}</div>
+                        <div class="status-value">$bot_username</div>
                     </div>
                     <div class="status-item">
                         <div class="status-label">Users</div>
-                        <div class="status-value">{{total_users}}</div>
+                        <div class="status-value">$total_users</div>
                     </div>
                     <div class="status-item">
                         <div class="status-label">Premium Users</div>
-                        <div class="status-value">{{premium_users}}</div>
+                        <div class="status-value">$premium_users</div>
                     </div>
                 </div>
                 
                 <div class="status-uptime">
                     <div class="status-label">Uptime</div>
-                    <div class="status-value">{{bot_uptime}}</div>
+                    <div class="status-value">$bot_uptime</div>
                 </div>
             </div>
 
@@ -541,27 +541,27 @@
                 <div class="status-details">
                     <div class="status-item">
                         <div class="status-label">Uptime</div>
-                        <div class="status-value">{{system_uptime}}</div>
+                        <div class="status-value">$system_uptime</div>
                     </div>
                     <div class="status-item">
                         <div class="status-label">CPU Usage</div>
-                        <div class="status-value">{{cpu_usage}}%</div>
+                        <div class="status-value">$cpu_usage%</div>
                         <div class="progress-container">
-                            <div class="progress-bar cpu-progress" style="width: {{cpu_usage}}%"></div>
+                            <div class="progress-bar cpu-progress" style="width: $cpu_usage%"></div>
                         </div>
                     </div>
                     <div class="status-item">
                         <div class="status-label">RAM Usage</div>
-                        <div class="status-value">{{ram_usage}}%</div>
+                        <div class="status-value">$ram_usage%</div>
                         <div class="progress-container">
-                            <div class="progress-bar ram-progress" style="width: {{ram_usage}}%"></div>
+                            <div class="progress-bar ram-progress" style="width: $ram_usage%"></div>
                         </div>
                     </div>
                     <div class="status-item">
                         <div class="status-label">Disk Usage</div>
-                        <div class="status-value">{{disk_usage}}%</div>
+                        <div class="status-value">$disk_usage%</div>
                         <div class="progress-container">
-                            <div class="progress-bar disk-progress" style="width: {{disk_usage}}%"></div>
+                            <div class="progress-bar disk-progress" style="width: $disk_usage%"></div>
                         </div>
                     </div>
                 </div>
@@ -569,27 +569,27 @@
                 <div class="system-stats">
                     <div class="system-item">
                         <div class="status-label">Total Disk</div>
-                        <div class="status-value">{{total_disk}}</div>
+                        <div class="status-value">$total_disk</div>
                     </div>
                     <div class="system-item">
                         <div class="status-label">Used Disk</div>
-                        <div class="status-value">{{used_disk}}</div>
+                        <div class="status-value">$used_disk</div>
                     </div>
                     <div class="system-item">
                         <div class="status-label">Free Disk</div>
-                        <div class="status-value">{{free_disk}}</div>
+                        <div class="status-value">$free_disk</div>
                     </div>
                     <div class="system-item">
                         <div class="status-label">Data Sent</div>
-                        <div class="status-value">{{system_sent}}</div>
+                        <div class="status-value">$system_sent</div>
                     </div>
                     <div class="system-item">
                         <div class="status-label">Data Received</div>
-                        <div class="status-value">{{system_recv}}</div>
+                        <div class="status-value">$system_recv</div>
                     </div>
                     <div class="system-item">
                         <div class="status-label">Network Speed</div>
-                        <div class="status-value">{{net_speed}}</div>
+                        <div class="status-value">$net_speed</div>
                     </div>
                 </div>
             </div>
