@@ -87,7 +87,7 @@ async def refunc(client, message):
     reply_message = message.reply_to_message
     if (reply_message.reply_markup) and isinstance(reply_message.reply_markup, ForceReply):
         if rkn.SEND_METADATA.splitlines()[0] in (reply_message.text or ""):
-            return  # handled by metadata.save_metadata_code
+            message.continue_propagation()  # handled by metadata.save_metadata_code
         new_name = message.text 
         await message.delete() 
         file = reply_message.reply_to_message
