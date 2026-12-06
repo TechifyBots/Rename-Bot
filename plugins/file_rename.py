@@ -4,10 +4,12 @@ from pyrogram.errors import FloodWait
 from pyrogram.file_id import FileId
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup, ForceReply, ReplyParameters
 from PIL import Image
-from helper.utils import progress_for_pyrogram, convert, humanbytes, add_prefix_suffix, remove_path
+from helper.utils import progress_for_pyrogram, humanbytes, add_prefix_suffix, remove_path
 from helper.database import digital_botz
 from helper.ffmpeg import change_metadata, get_duration
 from config import Config, rkn
+from datetime import timedelta
+
 import time, asyncio
 from html import escape
 from pathlib import Path
@@ -219,14 +221,20 @@ async def upload_doc(bot, update):
     c_caption = user_data.get('caption', None)
     c_thumb = user_data.get('file_id', None)
     if c_caption:
-         try:
-             # adding custom caption 
-             caption = c_caption.format(filename=escape(str(new_filename)), filesize=escape(humanbytes(media.file_size)), duration=escape(str(convert(duration))))
-         except Exception as e:
-             if bot.premium and bot.uploadlimit:
-                 used_remove = int(used) - int(media.file_size)
-                 await digital_botz.set_used_limit(user_id, used_remove)
-             return await rkn_processing.edit(text=f"Yᴏᴜʀ Cᴀᴩᴛɪᴏɴ Eʀʀᴏʀ Exᴄᴇᴩᴛ Kᴇyᴡᴏʀᴅ Aʀɢᴜᴍᴇɴᴛ ●> ({escape(str(e))})")             
+        try:
+            # adding custom caption
+            caption = c_caption.format(
+                filename=escape(str(new_filename)),
+                filesize=escape(humanbytes(media.file_size)),
+                duration=escape(str(timedelta(seconds=duration))),
+            )
+        except Exception as e:
+            if bot.premium and bot.uploadlimit:
+                used_remove = int(used) - int(media.file_size)
+                await digital_botz.set_used_limit(user_id, used_remove)
+            return await rkn_processing.edit(
+                text=f"Yᴏᴜʀ Cᴀᴩᴛɪᴏɴ Eʀʀᴏʀ Exᴄᴇᴩᴛ Kᴇyᴡᴏʀᴅ Aʀɢᴜᴍᴇɴᴛ ●> ({escape(str(e))})"
+            )
     else:
         caption = f"<b>{escape(str(new_filename))}</b>\n\n<b>User:</b> {escape(str(update.from_user.first_name))}\n<b>User ID:</b> <code>{user_id}</code>"
     if media.thumbs or c_thumb:

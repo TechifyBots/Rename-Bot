@@ -4,6 +4,7 @@ import logging
 import shutil
 import subprocess
 import time
+from dataclasses import dataclass, field
 
 logger = logging.getLogger(__name__)
 
@@ -13,14 +14,12 @@ CACHE_TTL = 600
 TEST_TIMEOUT = 120
 
 
+@dataclass(slots=True, eq=False)
 class SpeedResult:
-    __slots__ = ("speed", "ping", "server", "measured_at")
-
-    def __init__(self, speed=None, ping=None, server=None):
-        self.speed = speed  # download Mbps or None when the test failed
-        self.ping = ping    # ms or None
-        self.server = server
-        self.measured_at = time.time()
+    speed: float | None = None  # download Mbps or None when the test failed
+    ping: float | None = None  # ms or None
+    server: str | None = None
+    measured_at: float = field(default_factory=time.time)
 
     def label(self) -> str:
         return f"{self.speed:.2f} Mbps" if self.speed is not None else "N/A"
