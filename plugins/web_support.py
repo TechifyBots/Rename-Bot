@@ -4,6 +4,7 @@ import time
 import psutil
 import shutil
 import os
+from string import Template
 from config import Config
 from plugins import __version__
 from helper.utils import humanbytes
@@ -39,7 +40,7 @@ _TEMPLATE_PATH = os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "..", "templates", "welcome.html"
 )
 with open(_TEMPLATE_PATH, encoding="utf-8") as f:
-    _WELCOME_TEMPLATE = f.read()
+    _WELCOME_TEMPLATE = Template(f.read())
 
 
 async def get_status():
@@ -84,28 +85,27 @@ TechifyBots = web.RouteTableDef()
 async def root_route_handler(request):
     status_data, speed_label = await asyncio.gather(get_status(), network_speed_label())
     data = {
-        "{{bot_status}}": status_data["status"],
-        "{{bot_version}}": str(status_data["version"]),
-        "{{bot_name}}": str(status_data["bot_name"]),
-        "{{bot_username}}": str(status_data["bot_username"]),
-        "{{total_users}}": str(status_data["total_users"]),
-        "{{premium_users}}": str(status_data["total_premium_users"]),
-        "{{bot_uptime}}": status_data["uptime"],
-        "{{system_uptime}}": status_data["uptime"],
-        "{{system_sent}}": status_data["sent"],
-        "{{system_recv}}": status_data["recv"],
-        "{{cpu_usage}}": str(status_data["cpu_usage"]),
-        "{{ram_usage}}": str(status_data["ram_usage"]),
-        "{{disk_usage}}": str(status_data["disk_usage"]),
-        "{{total_disk}}": status_data["total_disk"],
-        "{{used_disk}}": status_data["used_disk"],
-        "{{free_disk}}": status_data["free_disk"],
-        "{{net_speed}}": speed_label,
+        "bot_status": status_data["status"],
+        "bot_version": str(status_data["version"]),
+        "bot_name": str(status_data["bot_name"]),
+        "bot_username": str(status_data["bot_username"]),
+        "total_users": str(status_data["total_users"]),
+        "premium_users": str(status_data["total_premium_users"]),
+        "bot_uptime": status_data["uptime"],
+        "system_uptime": status_data["uptime"],
+        "system_sent": status_data["sent"],
+        "system_recv": status_data["recv"],
+        "cpu_usage": str(status_data["cpu_usage"]),
+        "ram_usage": str(status_data["ram_usage"]),
+        "disk_usage": str(status_data["disk_usage"]),
+        "total_disk": status_data["total_disk"],
+        "used_disk": status_data["used_disk"],
+        "free_disk": status_data["free_disk"],
+        "net_speed": speed_label,
     }
-    html_content = _WELCOME_TEMPLATE
-    for placeholder, value in data.items():
-        html_content = html_content.replace(placeholder, value)
-    return web.Response(text=html_content, content_type="text/html")
+    return web.Response(
+        text=_WELCOME_TEMPLATE.substitute(data), content_type="text/html"
+    )
 
 
 @TechifyBots.get("/favicon.ico", allow_head=True)
