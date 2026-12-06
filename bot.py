@@ -166,7 +166,7 @@ if __name__ == "__main__":
     try:
         main()
     except errors.FloodWait as ft:
-        logger.warning(f"⏳ FloodWait: Sleeping for {ft.value} seconds")
-        asyncio.run(asyncio.sleep(ft.value))
+        logger.warning(f"⏳ FloodWait: Sleeping for {ft.seconds} seconds")
+        asyncio.run(asyncio.sleep(ft.seconds))
         logger.info("Now Ready For Deploying!")
         main()
