@@ -166,7 +166,7 @@ flowchart LR
 
 | Layer | Technology | Version | Role |
 |:------|:-----------|:--------|:-----|
-| Language | Python | **3.14.7** (`python:3.14-slim` in Docker) | Async runtime, pinned in `.python-version` |
+| Language | Python | **3.14.10** (`python:3.14.10-slim` in Docker) | Async runtime, pinned in `.python-version` |
 | Telegram | Kurigram (+ kuricrypt) | `2.2.28` / `0.1.2` | Pyrogram fork — bot + user-session clients, `workers=200` |
 | Web | aiohttp | `3.14.3` | Status dashboard (`/`, 17-placeholder template) |
 | Database | MongoDB (`pymongo` AsyncMongoClient) | `4.20.2` | `user` (profile + quota) · `premium` (expiry keyed by `id`, indexed) · `join_requests` · `fsub_cache` · `settings` — one shared client |
@@ -296,7 +296,7 @@ Need help deploying this project? We've got you covered.
 
 ### Prerequisites
 
-- Python **3.14.7** (see `.python-version`; Docker uses `python:3.14-slim`)
+- Python **3.14.10** (see `.python-version`; Docker uses `python:3.14.10-slim`)
 - [ffmpeg](https://ffmpeg.org/download.html) on `PATH` (metadata + thumbnails; `ffprobe` too)
 - MongoDB database (URI for `DB_URL`)
 - Telegram `API_ID` / `API_HASH` / `BOT_TOKEN`, plus `ADMIN` user ID
