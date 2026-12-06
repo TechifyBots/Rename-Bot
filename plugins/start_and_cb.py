@@ -527,7 +527,7 @@ async def cb_handler(client, query: CallbackQuery):
         uptime = time.strftime("%Hh%Mm%Ss", time.gmtime(time.time() - client.uptime))
         sent = humanbytes(psutil.net_io_counters().bytes_sent)
         recv = humanbytes(psutil.net_io_counters().bytes_recv)
-        # First call may run a real Ookla test (up to ~2 min); then cached 10 min.
+        # First call runs a live throughput probe (10 MB download); then cached 10 min.
         speed_label = await network_speed_label()
         await query.message.edit_text(
             text=rkn.BOT_STATUS.format(
