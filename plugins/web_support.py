@@ -11,7 +11,7 @@ from helper.database import digital_botz
 from helper.speedtest import network_speed_label
 
 # Identity of the main bot client, injected from TechifyBots.start() after
-# set_identity() has cached it; placeholders until startup completes.
+# Client.start() has populated client.me; placeholders until startup completes.
 bot_info = {"name": "Rename Bot", "username": ""}
 
 # Status page counts are cosmetic; cache them so a page view doesn't hit Mongo

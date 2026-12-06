@@ -247,7 +247,7 @@ async def cb_handler(client, query: CallbackQuery):
         else:
             about_button[-1].append(InlineKeyboardButton("ʙᴀᴄᴋ", callback_data = "start", style=ButtonStyle.PRIMARY))
         await query.message.edit_text(
-            text=rkn.ABOUT_TXT.format(client.mention, __developer__, __programer__, __library__, __language__, __database__, _bot_version_),
+            text=rkn.ABOUT_TXT.format(client.me.mention, __developer__, __programer__, __library__, __language__, __database__, _bot_version_),
             link_preview_options=LinkPreviewOptions(is_disabled=True),
             reply_markup=InlineKeyboardMarkup(about_button))    
         
