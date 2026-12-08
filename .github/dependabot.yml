@@ -9,6 +9,17 @@ updates:
     # a layer bump can change button/media behaviour.
     open-pull-requests-limit: 5
 
+  # Keeps the pinned Python base image current. Patch updates only:
+  # a minor/major bump (e.g. 3.14 -> 3.15) must also update .python-version
+  # deliberately, and the CI docker-pin gate rejects it otherwise.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: "python"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+
   # Keeps actions/checkout, setup-python, codeql-action pinned current.
   - package-ecosystem: github-actions
     directory: /

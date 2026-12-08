@@ -1,13 +1,15 @@
-import math, time, re, datetime, os
+import math, time, re, datetime
+from pathlib import Path
 from zoneinfo import ZoneInfo
-from config import Config, rkn 
+from config import Config, rkn
 from pyrogram.enums import ButtonStyle
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
+
 
 async def progress_for_pyrogram(current, total, ud_type, message, start):
     now = time.time()
     diff = now - start
-    if round(diff % 5.00) == 0 or current == total:        
+    if round(diff % 5.00) == 0 or current == total:
         percentage = current * 100 / total
         speed = current / diff
         elapsed_time = round(diff) * 1000
@@ -18,54 +20,61 @@ async def progress_for_pyrogram(current, total, ud_type, message, start):
         estimated_total_time = TimeFormatter(milliseconds=estimated_total_time)
 
         progress = "{0}{1}".format(
-            ''.join(["▣" for i in range(math.floor(percentage / 5))]),
-            ''.join(["▢" for i in range(20 - math.floor(percentage / 5))])
-        )            
-        tmp = progress + rkn.PROGRESS.format( 
+            "".join(["▣" for i in range(math.floor(percentage / 5))]),
+            "".join(["▢" for i in range(20 - math.floor(percentage / 5))]),
+        )
+        tmp = progress + rkn.PROGRESS.format(
             round(percentage, 2),
             humanbytes(current),
             humanbytes(total),
-            humanbytes(speed),            
-            estimated_total_time if estimated_total_time != '' else "0 s"
+            humanbytes(speed),
+            estimated_total_time if estimated_total_time != "" else "0 s",
         )
         try:
             await message.edit(
-                text=f"{ud_type}\n\n{tmp}",               
-                reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("✖️ 𝙲𝙰𝙽𝙲𝙴𝙻 ✖️", callback_data="close", style=ButtonStyle.DANGER)]])                                               
+                text=f"{ud_type}\n\n{tmp}",
+                reply_markup=InlineKeyboardMarkup(
+                    [
+                        [
+                            InlineKeyboardButton(
+                                "✖️ 𝙲𝙰𝙽𝙲𝙴𝙻 ✖️",
+                                callback_data="close",
+                                style=ButtonStyle.DANGER,
+                            )
+                        ]
+                    ]
+                ),
             )
         except Exception:
             pass
 
-def humanbytes(size):    
+
+def humanbytes(size):
     if not size:
         return ""
     power = 2**10
     n = 0
-    Dic_powerN = {0: ' ', 1: 'K', 2: 'M', 3: 'G', 4: 'T'}
+    Dic_powerN = {0: " ", 1: "K", 2: "M", 3: "G", 4: "T"}
     while size > power:
         size /= power
         n += 1
-    return str(round(size, 2)) + " " + Dic_powerN[n] + 'ʙ'
+    return str(round(size, 2)) + " " + Dic_powerN[n] + "ʙ"
+
 
 def TimeFormatter(milliseconds: int) -> str:
     seconds, milliseconds = divmod(int(milliseconds), 1000)
     minutes, seconds = divmod(seconds, 60)
     hours, minutes = divmod(minutes, 60)
     days, hours = divmod(hours, 24)
-    tmp = ((str(days) + "ᴅ, ") if days else "") + \
-        ((str(hours) + "ʜ, ") if hours else "") + \
-        ((str(minutes) + "ᴍ, ") if minutes else "") + \
-        ((str(seconds) + "ꜱ, ") if seconds else "") + \
-        ((str(milliseconds) + "ᴍꜱ, ") if milliseconds else "")
-    return tmp[:-2] 
+    tmp = (
+        ((str(days) + "ᴅ, ") if days else "")
+        + ((str(hours) + "ʜ, ") if hours else "")
+        + ((str(minutes) + "ᴍ, ") if minutes else "")
+        + ((str(seconds) + "ꜱ, ") if seconds else "")
+        + ((str(milliseconds) + "ᴍꜱ, ") if milliseconds else "")
+    )
+    return tmp[:-2]
 
-def convert(seconds):
-    seconds = seconds % (24 * 3600)
-    hour = seconds // 3600
-    seconds %= 3600
-    minutes = seconds // 60
-    seconds %= 60      
-    return "%d:%02d:%02d" % (hour, minutes, seconds)
 
 async def send_log(b, u):
     if Config.LOG_CHANNEL:
@@ -81,18 +90,19 @@ async def send_log(b, u):
         )
         await b.send_message(Config.LOG_CHANNEL, log_message)
 
+
 async def get_seconds(time_string):
     conversion_factors = {
-        's': 1,
-        'min': 60,
-        'hour': 3600,
-        'day': 86400,
-        'month': 86400 * 30,
-        'year': 86400 * 365
+        "s": 1,
+        "min": 60,
+        "hour": 3600,
+        "day": 86400,
+        "month": 86400 * 30,
+        "year": 86400 * 365,
     }
 
     total_seconds = 0
-    pattern = r'(\d+)\s*(\w+)'
+    pattern = r"(\d+)\s*(\w+)"
     matches = re.findall(pattern, time_string)
 
     for value, unit in matches:
@@ -100,25 +110,28 @@ async def get_seconds(time_string):
 
     return total_seconds
 
-async def add_prefix_suffix(input_string, prefix='', suffix=''):
-    pattern = r'(?P<filename>.*?)(\.\w+)?$'
+
+async def add_prefix_suffix(input_string, prefix="", suffix=""):
+    pattern = r"(?P<filename>.*?)(\.\w+)?$"
     match = re.search(pattern, input_string)
-    
+
     if match:
-        filename = match.group('filename')
-        extension = match.group(2) or ''
-        
+        filename = match.group("filename")
+        extension = match.group(2) or ""
+
         prefix_str = f"{prefix} " if prefix else ""
         suffix_str = f" {suffix}" if suffix else ""
-        
+
         return f"{prefix_str}{filename}{suffix_str}{extension}"
     else:
         return input_string
 
+
 async def remove_path(*paths):
     for path in paths:
-        if path and os.path.lexists(path):
-            os.remove(path)
+        if path:
+            Path(path).unlink(missing_ok=True)
+
 
 async def metadata_text(metadata_text):
     author = None
@@ -127,17 +140,17 @@ async def metadata_text(metadata_text):
     audio_title = None
     subtitle_title = None
 
-    flags = [i.strip() for i in metadata_text.split('--')]
+    flags = [i.strip() for i in metadata_text.split("--")]
     for f in flags:
         if "change-author" in f:
-            author = f[len("change-author"):].strip()
+            author = f[len("change-author") :].strip()
         if "change-title" in f:
-            title = f[len("change-title"):].strip()
+            title = f[len("change-title") :].strip()
         if "change-video-title" in f:
-            video_title = f[len("change-video-title"):].strip()
+            video_title = f[len("change-video-title") :].strip()
         if "change-audio-title" in f:
-            audio_title = f[len("change-audio-title"):].strip()
+            audio_title = f[len("change-audio-title") :].strip()
         if "change-subtitle-title" in f:
-            subtitle_title = f[len("change-subtitle-title"):].strip()
+            subtitle_title = f[len("change-subtitle-title") :].strip()
 
     return author, title, video_title, audio_title, subtitle_title

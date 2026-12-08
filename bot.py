@@ -26,18 +26,10 @@ logging.getLogger("pymongo").setLevel(logging.WARNING)
 
 logger = logging.getLogger(__name__)
 
-async def set_identity(client: Client):
-    """Fetch the client's own identity once and cache it as attributes.
+# Bounds for graceful shutdown: a hung stop/close must not block exit forever.
+SHUTDOWN_TIMEOUT = 30
+DB_CLOSE_TIMEOUT = 10
 
-    Pyrogram does not expose username/mention as properties, so every consumer
-    (web status page, fsub deep links, about text) reads them from the client.
-    """
-    me = await client.get_me()
-    client.id = me.id
-    client.username = me.username
-    client.first_name = me.first_name
-    client.mention = me.mention
-    return me
 
 class TechifyBots(Client):
     def __init__(self):
@@ -50,13 +42,12 @@ class TechifyBots(Client):
             workers=200,
             plugins={"root": "plugins"},
             sleep_threshold=5,
-            max_concurrent_transmissions=50
+            max_concurrent_transmissions=50,
         )
-                
-         
+
     async def start(self):
         await super().start()
-        me = await set_identity(self)
+        me = self.me
         try:
             await digital_botz.ensure_indexes()
         except Exception:
@@ -73,28 +64,37 @@ class TechifyBots(Client):
         logger.info("%s Iꜱ Sᴛᴀʀᴛᴇᴅ.....✨️", me.first_name)
 
         from plugins import web_support
+
         web_support.bot_info["name"] = escape(me.first_name)
         web_support.bot_info["username"] = me.username or ""
 
-        
         if Config.ADMIN:
             if Config.STRING_SESSION:
                 try:
-                    await self.send_message(Config.ADMIN, f"𝟮𝗚𝗕+ ғɪʟᴇ sᴜᴘᴘᴏʀᴛ ʜᴀs ʙᴇᴇɴ ᴀᴅᴅᴇᴅ ᴛᴏ ʏᴏᴜʀ ʙᴏᴛ.\n\nNote: 𝐓𝐞𝐥𝐞𝐠𝐫𝐚𝐦 𝐩𝐫𝐞𝐦𝐢𝐮𝐦 𝐚𝐜𝐜𝐨𝐮𝐧𝐭 𝐬𝐭𝐫𝐢𝐧𝐠 𝐬𝐞𝐬𝐬𝐢𝐨𝐧 𝐫𝐞𝐪𝐮𝐢𝐫𝐞𝐝 𝐓𝐡𝐞𝐧 𝐬𝐮𝐩𝐩𝐨𝐫𝐭𝐬 𝟐𝐆𝐁+ 𝐟𝐢𝐥𝐞𝐬.\n\n<b><i>{escape(me.first_name)}  Iꜱ Sᴛᴀʀᴛᴇᴅ.....✨️</i></b>")
+                    await self.send_message(
+                        Config.ADMIN,
+                        f"𝟮𝗚𝗕+ ғɪʟᴇ sᴜᴘᴘᴏʀᴛ ʜᴀs ʙᴇᴇɴ ᴀᴅᴅᴇᴅ ᴛᴏ ʏᴏᴜʀ ʙᴏᴛ.\n\nNote: 𝐓𝐞𝐥𝐞𝐠𝐫𝐚𝐦 𝐩𝐫𝐞𝐦𝐢𝐮𝐦 𝐚𝐜𝐜𝐨𝐮𝐧𝐭 𝐬𝐭𝐫𝐢𝐧𝐠 𝐬𝐞𝐬𝐬𝐢𝐨𝐧 𝐫𝐞𝐪𝐮𝐢𝐫𝐞𝐝 𝐓𝐡𝐞𝐧 𝐬𝐮𝐩𝐩𝐨𝐫𝐭𝐬 𝟐𝐆𝐁+ 𝐟𝐢𝐥𝐞𝐬.\n\n<b><i>{escape(me.first_name)}  Iꜱ Sᴛᴀʀᴛᴇᴅ.....✨️</i></b>",
+                    )
                 except Exception:
                     pass
             else:
                 try:
-                    await self.send_message(Config.ADMIN, f"𝟮𝗚𝗕- ғɪʟᴇ sᴜᴘᴘᴏʀᴛ ʜᴀs ʙᴇᴇɴ ᴀᴅᴅᴇᴅ ᴛᴏ ʏᴏᴜʀ ʙᴏᴛ.\n\n<b><i>{escape(me.first_name)}  Iꜱ Sᴛᴀʀᴛᴇᴅ.....✨️</i></b>")
+                    await self.send_message(
+                        Config.ADMIN,
+                        f"𝟮𝗚𝗕- ғɪʟᴇ sᴜᴘᴘᴏʀᴛ ʜᴀs ʙᴇᴇɴ ᴀᴅᴅᴇᴅ ᴛᴏ ʏᴏᴜʀ ʙᴏᴛ.\n\n<b><i>{escape(me.first_name)}  Iꜱ Sᴛᴀʀᴛᴇᴅ.....✨️</i></b>",
+                    )
                 except Exception:
                     pass
-                    
+
         if Config.LOG_CHANNEL:
             try:
                 curr = datetime.datetime.now(ZoneInfo("Asia/Kolkata"))
-                date = curr.strftime('%d %B, %Y')
-                time = curr.strftime('%I:%M:%S %p')
-                await self.send_message(Config.LOG_CHANNEL, f"<b><i>{me.mention} Iꜱ Rᴇsᴛᴀʀᴛᴇᴅ !!</i></b>\n\n📅 Dᴀᴛᴇ : <code>{date}</code>\n⏰ Tɪᴍᴇ : <code>{time}</code>\n🌐 Tɪᴍᴇᴢᴏɴᴇ : <code>Asia/Kolkata</code>\n\n🉐 Vᴇʀsɪᴏɴ : <code>v{__version__} (Layer {layer})</code>")
+                date = curr.strftime("%d %B, %Y")
+                time = curr.strftime("%I:%M:%S %p")
+                await self.send_message(
+                    Config.LOG_CHANNEL,
+                    f"<b><i>{me.mention} Iꜱ Rᴇsᴛᴀʀᴛᴇᴅ !!</i></b>\n\n📅 Dᴀᴛᴇ : <code>{date}</code>\n⏰ Tɪᴍᴇ : <code>{time}</code>\n🌐 Tɪᴍᴇᴢᴏɴᴇ : <code>Asia/Kolkata</code>\n\n🉐 Vᴇʀsɪᴏɴ : <code>v{__version__} (Layer {layer})</code>",
+                )
             except Exception:
                 logger.error("Pʟᴇᴀꜱᴇ Mᴀᴋᴇ Tʜɪꜱ Iꜱ Aᴅᴍɪɴ Iɴ Yᴏᴜʀ Lᴏɢ Cʜᴀɴɴᴇʟ")
 
@@ -104,7 +104,7 @@ class TechifyBots(Client):
                 await self.send_message(Config.ADMIN, "<b>Bot Stopped....</b>")
             except Exception:
                 pass
-                
+
         runner = getattr(self, "_web_runner", None)
         if runner is not None:
             self._web_runner = None
@@ -121,28 +121,39 @@ class TechifyBots(Client):
 
 tb = TechifyBots()
 
+
 def main():
     try:
         import uvloop
-        uvloop.install()
+
+        loop_factory = uvloop.new_event_loop
     except ImportError:
-        pass  # stdlib loop still works
+        loop_factory = None  # stdlib loop still works
 
     async def start_services():
         stop_event = asyncio.Event()
         loop = asyncio.get_running_loop()
+
+        def _on_signal():
+            if stop_event.is_set():
+                logger.warning(
+                    "Shutdown already in progress; waiting for bounded stops"
+                )
+            stop_event.set()
+
         for sig in (signal.SIGINT, signal.SIGTERM):
             try:
-                loop.add_signal_handler(sig, stop_event.set)
+                loop.add_signal_handler(sig, _on_signal)
             except (NotImplementedError, RuntimeError):
                 pass  # event loop/platform without signal handler support
 
         started = []
         try:
             if Config.STRING_SESSION:
-                await set_identity(app)
                 started.append(app)
                 await app.start()
+                if stop_event.is_set():
+                    return  # shutdown requested during startup; skip tb start
             started.append(tb)
             await tb.start()
             await stop_event.wait()
@@ -150,24 +161,26 @@ def main():
             logger.info("⏳ Shutting down gracefully...")
             for client in reversed(started):
                 try:
-                    await client.stop()
+                    await asyncio.wait_for(client.stop(), SHUTDOWN_TIMEOUT)
                 except Exception:
                     logging.getLogger(__name__).exception("failed to stop a client")
             try:
-                await digital_botz.close()
+                await asyncio.wait_for(digital_botz.close(), DB_CLOSE_TIMEOUT)
             except Exception:
                 logging.getLogger(__name__).exception("failed to close database")
 
     try:
-        asyncio.run(start_services())
+        with asyncio.Runner(loop_factory=loop_factory) as runner:
+            runner.run(start_services())
     except KeyboardInterrupt:
         logger.info("🛑 Bot stopped by user!")
+
 
 if __name__ == "__main__":
     try:
         main()
     except errors.FloodWait as ft:
-        logger.warning(f"⏳ FloodWait: Sleeping for {ft.value} seconds")
-        asyncio.run(asyncio.sleep(ft.value))
+        logger.warning(f"⏳ FloodWait: Sleeping for {ft.seconds} seconds")
+        asyncio.run(asyncio.sleep(ft.seconds))
         logger.info("Now Ready For Deploying!")
         main()
